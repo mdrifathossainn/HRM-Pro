@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HRM Pro v3.0</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <nav class="sidebar">
+        <div>
+            <div class="logo">
+                <i class="fa-solid fa-layer-group"></i>
+                <span>HRM Pro <small style="font-size: 0.6em; opacity: 0.7;">v3.0</small></span>
+            </div>
+            <ul class="nav-links">
+                <li class="active" onclick="switchView('dashboard', this)"><a href="#"><i class="fa-solid fa-house"></i> Dashboard</a></li>
+                <li onclick="switchView('employees', this)"><a href="#"><i class="fa-solid fa-users"></i> Employees</a></li>
+                <li onclick="switchView('performance', this)"><a href="#"><i class="fa-solid fa-chart-line"></i> Performance</a></li>
+                <li onclick="switchView('reports', this)"><a href="#"><i class="fa-solid fa-file-lines"></i> Reports</a></li>
+            </ul>
+        </div>
+        <div class="theme-wrapper">
+            <button class="theme-btn" onclick="toggleTheme()">
+                <i class="fa-solid fa-sun" id="themeIcon"></i> <span id="themeText">Light Mode</span>
+            </button>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        
+        <section id="dashboard-section" class="view-section active">
+            <header class="top-header">
+                <h1>Executive Overview</h1>
+                <p>Live system metrics, analytics, and audit logs.</p>
+            </header>
+
+            <div class="stats-row">
+                <div class="card glass">
+                    <div class="icon-box"><i class="fa-solid fa-users"></i></div>
+                    <div class="card-info">
+                        <h3>Total Staff</h3>
+                        <h2 id="totalStaff">0</h2>
+                    </div>
+                </div>
+                <div class="card glass">
+                    <div class="icon-box green"><i class="fa-solid fa-wallet"></i></div>
+                    <div class="card-info">
+                        <h3>Payroll (Mo)</h3>
+                        <h2 id="totalPayroll">$0</h2>
+                    </div>
+                </div>
+                <div class="card glass">
+                    <div class="icon-box blue"><i class="fa-solid fa-star"></i></div>
+                    <div class="card-info">
+                        <h3>Avg Rating</h3>
+                        <h2 id="avgRating">0.0</h2>
+                    </div>
+                </div>
+            </div>
+
+            <div class="split-row">
+                <div class="chart-box glass">
+                    <h3>Department Distribution</h3>
+                    <div class="canvas-container">
+                        <canvas id="deptChart"></canvas>
+                    </div>
+                </div>
+                <div class="audit-box glass">
+                    <h3>Audit Log</h3>
+                    <div class="audit-list" id="auditList">
+                        </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="employees-section" class="view-section">
+            <header class="top-header flex-between">
+                <div>
+                    <h1>Employee Management</h1>
+                    <p>Manage team, bonuses, and profiles.</p>
+                </div>
+                <button class="btn-primary" onclick="openAddModal()">+ Add Talent</button>
+            </header>
+
+            <div class="controls-bar glass">
+                <div class="search-wrapper">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="searchInput" placeholder="Search..." onkeyup="renderEmployees()">
+                </div>
+                <select id="deptFilter" onchange="renderEmployees()">
+                    <option value="All">All Departments</option>
+                    <option value="IT">IT</option>
+                    <option value="HR">HR</option>
+                    <option value="Sales">Sales</option>
+                    <option value="Marketing">Marketing</option>
+                </select>
+            </div>
+
+            <div class="employee-grid" id="employeeGrid">
+                </div>
+        </section>
+
+        <section id="performance-section" class="view-section">
+            <header class="top-header flex-between">
+                <h1>Performance Reviews</h1>
+                <button class="btn-success" onclick="openModal('addReviewModal')">+ Add Review</button>
+            </header>
+            
+            <div class="review-list" id="reviewList">
+                </div>
+        </section>
+
+        <section id="reports-section" class="view-section">
+            <header class="top-header flex-between">
+                <h1>System Reports</h1>
+                <div class="btn-group">
+                    <button class="btn-ghost"><i class="fa-solid fa-table"></i> View Data</button>
+                    <button class="btn-orange" onclick="exportCSV()"><i class="fa-solid fa-file-csv"></i> Export CSV</button>
+                </div>
+            </header>
+
+            <div class="table-container glass">
+                <table class="report-table">
+                    <thead>
+                        <tr>
+                            <th>NAME</th>
+                            <th>DEPT</th>
+                            <th>ROLE</th>
+                            <th>SALARY</th>
+                            <th>STATUS</th>
+                        </tr>
+                    </thead>
+                    <tbody id="reportsTableBody">
+                        </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <div id="addEmployeeModal" class="modal-overlay">
+        <div class="modal glass">
+            <div class="modal-header">
+                <h3 id="modalTitle">Add New Employee</h3>
+                <i class="fa-solid fa-times close-btn" onclick="closeModal('addEmployeeModal')"></i>
+            </div>
+            <form onsubmit="handleFormSubmit(event)">
+                <input type="hidden" id="editEmpId">
+
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="newEmpName" placeholder="e.g. Sarah Connor" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Position</label>
+                        <input type="text" id="newEmpRole" placeholder="e.g. Lead Engineer" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Department</label>
+                        <select id="newEmpDept">
+                            <option value="IT">IT</option>
+                            <option value="HR">HR</option>
+                            <option value="Sales">Sales</option>
+                            <option value="Marketing">Marketing</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="newEmpEmail" placeholder="sarah@company.com" required>
+                </div>
+                <div class="form-group">
+                    <label>Gross Salary ($)</label>
+                    <input type="number" id="newEmpSalary" required oninput="calculateTax(this.value)">
+                    <small id="taxCalc" style="color: var(--accent-green); margin-top:5px; display:block;">Estimated Tax (15%): $0</small>
+                </div>
+                <button type="submit" class="btn-primary full-width">Save Record</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="profileModal" class="modal-overlay">
+        <div class="modal glass profile-modal">
+            <i class="fa-solid fa-times close-btn" onclick="closeModal('profileModal')" style="position: absolute; right: 20px; top: 20px;"></i>
+            <div class="profile-avatar" id="pAvatar">M</div>
+            <h2 id="pName">Name</h2>
+            <p id="pRole" style="color: var(--text-muted); margin-bottom: 20px;">Role • Dept</p>
+            
+            <div class="profile-stats">
+                <div class="p-stat">
+                    <span>Salary</span>
+                    <strong id="pSalary">$0</strong>
+                </div>
+                <div class="p-stat">
+                    <span>Joined</span>
+                    <strong id="pJoined">Date</strong>
+                </div>
+            </div>
+            
+            <div class="profile-history">
+                <h4>Performance History</h4>
+                <ul>
+                    <li id="pRating">N/A</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div id="addReviewModal" class="modal-overlay">
+        <div class="modal glass">
+            <div class="modal-header">
+                <h3>Add Review</h3>
+                <i class="fa-solid fa-times close-btn" onclick="closeModal('addReviewModal')"></i>
+            </div>
+            <form onsubmit="handleSubmitReview(event)">
+                <div class="form-group">
+                    <label>Select Employee</label>
+                    <select id="reviewEmpSelect"></select>
+                </div>
+                <div class="form-group">
+                    <label>Review Notes</label>
+                    <textarea id="reviewNotes" rows="3" placeholder="Enter performance feedback..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Rating (1-5)</label>
+                    <input type="number" id="reviewRating" min="1" max="5" value="5">
+                    <i class="fa-solid fa-star" style="color: #f59e0b;"></i>
+                </div>
+                <button type="submit" class="btn-success full-width">Submit Review</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="toast-container"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
